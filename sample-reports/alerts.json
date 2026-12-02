@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "threshold": 5,
+  "window_seconds": 120,
+  "parsed_lines": 17,
+  "unparsed_lines": 1,
+  "severity_counts": {
+    "high": 1,
+    "medium": 1
+  },
+  "alerts": [
+    {
+      "id": "SSH-0001",
+      "severity": "high",
+      "host": "edge-bastion.lab.example",
+      "user": "svc-deploy",
+      "source_ip": "203.0.113.44",
+      "first_failure_at": "2026-11-18T09:01:05+00:00",
+      "threshold_reached_at": "2026-11-18T09:01:45+00:00",
+      "peak_failures_in_window": 6,
+      "mitre_attack": {
+        "id": "T1110.001",
+        "name": "Password Guessing",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1110/001/"
+      },
+      "first_success_at": "2026-11-18T09:02:00+00:00",
+      "success_method": "password"
+    },
+    {
+      "id": "SSH-0002",
+      "severity": "medium",
+      "host": "ops-bastion.lab.example",
+      "user": "archive",
+      "source_ip": "2001:db8::81",
+      "first_failure_at": "2026-11-18T09:03:08+00:00",
+      "threshold_reached_at": "2026-11-18T09:03:48+00:00",
+      "peak_failures_in_window": 5,
+      "mitre_attack": {
+        "id": "T1110.001",
+        "name": "Password Guessing",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1110/001/"
+      }
+    }
+  ]
+}
