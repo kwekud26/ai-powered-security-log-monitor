@@ -49,7 +49,3 @@ The dependency audit queries public vulnerability advisories for the packages in
 The fixture contains 18 lines including an unrelated pre-authentication event. The default run writes under `output/` and yields one high and one medium alert. Browse the reviewed [JSON alerts](sample-reports/alerts.json) and [incident report](sample-reports/incident.md).
 
 Use `--input`, `--output`, `--threshold` and `--window` to tune your run. Offline reporting is the default. To request AI narration, set `OPENAI_API_KEY` through an environment or secret manager, then pass `--ai-model` with an approved model identifier. The Responses API receives only counts and rule settings with `store=False`. An unavailable API leaves the local incident report usable. Review any model-generated text before use. [OpenAI Responses API reference](https://developers.openai.com/api/reference/python/resources/responses/methods/create)
-
-## Development disclosure
-
-OpenAI Codex assisted with implementation, documentation, and test development. Verification used synthetic data and local test doubles. The optional runtime narration path was verified with a mocked API client.
