@@ -19,6 +19,8 @@ The frontend uses a hash route and a common workspace query to keep global filte
 
 The running app exposes its [OpenAPI schema](http://127.0.0.1:8000/api/openapi.json). Reads use the browser session cookie. Mutations accept JSON and apply origin checks. Reports reuse the same filter model as the dashboard.
 
+The [public demo](https://sentinelwatch-demo.onrender.com/) uses the same routes over HTTPS. The [hosted health endpoint](https://sentinelwatch-demo.onrender.com/api/health) reports its version and synthetic-data mode.
+
 | Route | Purpose |
 | --- | --- |
 | GET /api/health | Version and public/synthetic mode |

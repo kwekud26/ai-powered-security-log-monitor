@@ -7,3 +7,4 @@
 - Kept the original SSH detector and optional aggregate-only AI narration in the CLI.
 - Added eight PDF-first report templates and valid Word, CSV and JSON exports.
 - Added a synthetic-only profile with isolated sessions and a single-service Docker deployment.
+- Added the public Render demo, a browser-only walkthrough, and documentation covering cold starts and session resets.

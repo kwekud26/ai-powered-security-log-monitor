@@ -3,7 +3,17 @@
 
 SentinelWatch is a synthetic SOC workspace for practicing alert triage, following evidence into an incident, and reporting what the evidence supports. This educational portfolio project uses fictional telemetry and simulated detections.
 
+[![Launch Live Demo](https://img.shields.io/badge/Launch%20Live%20Demo-SentinelWatch-16749e?style=for-the-badge)](https://sentinelwatch-demo.onrender.com/)
+
 ![SentinelWatch Executive Overview with synthetic event volume, threat severity, and source health](docs/screenshots/desktop-overview.png)
+
+## Live demo
+
+Open [SentinelWatch in your browser](https://sentinelwatch-demo.onrender.com/). You can follow the guided demo, replay fictional events, investigate a case, and download reports without an account, an API key, or software installation. Use fictional names and notes during the exercise.
+
+Render Free spins down after 15 minutes without inbound traffic. The first visit after idle can show a loading page for about a minute. For a scheduled demonstration, open the site before the call and wait for **Executive Overview** to appear. [Render Free limits](https://render.com/docs/free#spinning-down-on-idle)
+
+Follow the [five-minute demonstration](#five-minute-demonstration) below, or select **Guided demo** in the app to get started.
 
 ## Run locally
 
@@ -70,6 +80,6 @@ The existing OpenSSH batch monitor remains available. Install `requirements.txt`
 
 The web application accepts no log uploads. Sessions use isolated, expiring in-memory state. Alerts are deterministic rule matches, and findings need human corroboration. There is no live telemetry collection, enterprise authentication, durable audit or case retention, or certification for production use. See the [security policy and threat model](SECURITY.md) for the trust boundary and resource limits.
 
-The Render Free deployment configuration is included. The [deployment guide](docs/deployment.md) describes the provider authorization and hosted smoke-test steps.
+The [deployment guide](docs/deployment.md) covers the public service, Render Free limits, and how to verify a new deployment.
 
 [Changelog](CHANGELOG.md) · [Contribution and license information](CONTRIBUTING.md) · [Security CI](.github/workflows/security-ci.yml)

@@ -34,6 +34,10 @@ For browser tests, run `python -m sentinelwatch` with `PORT=18731` and `SENTINEL
 
 The automated accessibility checks cover the tested states. A manual screen-reader walkthrough, Safari testing, and concurrency benchmarking remain outside this verification. On small screens, dense event and evidence tables scroll inside their panels. Sample browser screenshots are linked in the [README](../README.md).
 
+## Hosted verification
+
+Nine functional Playwright tests passed against the [public Render demo](https://sentinelwatch-demo.onrender.com/) in fresh, signed-out desktop Chrome contexts with mobile viewport checks. The suite covered all sixteen destinations, the guide, replay, event search, alert triage, incident updates, rule changes, session isolation, and PDF, Word, CSV, and JSON downloads. The optional screenshot-capture test was skipped for this run. The public health endpoint reported version 1.0.0 with synthetic mode active.
+
 ## Measured performance
 
 Measurements were taken December 7, 2026, on a Windows workstation with Python 3.14.2, Node 24.13, Chrome, and the 240-event synthetic baseline in one process. The API timings include a loopback HTTP request and response after establishing the session. Report timings cover in-process rendering after the report model was assembled. These are single-client local measurements.
