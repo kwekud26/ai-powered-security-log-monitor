@@ -9,11 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  python:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      AWS_EC2_METADATA_DISABLED: "true"
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -21,25 +19,90 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.14"
-      - name: Install dependencies
+      - name: Install and check dependencies
         run: |
           python -m pip install --upgrade pip==26.3
-          python -m pip install -r requirements.txt -r requirements-dev.txt
+          python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-web-dev.txt
           python -m pip check
-      - name: Unit tests
-        run: python -m unittest discover -s tests -v
-      - name: Run synthetic demo and verify checked-in samples
+      - name: Unit, API, and report tests
+        run: python -m pytest -q --cov=monitor --cov=sentinelwatch --cov-branch --cov-report=term
+      - name: Reproduce original CLI samples
         run: |
           python monitor.py --offline --output output
           diff -ru sample-reports output
-      - name: Bandit
-        run: python -m bandit -r monitor.py tests
-      - name: Dependency audit
-        if: ${{ !cancelled() }}
-        run: python -m pip_audit --strict
-      - name: Archive synthetic reports
+      - name: Source and dependency checks
+        run: |
+          ruff check sentinelwatch tests/test_workspace.py
+          ruff format --check sentinelwatch tests/test_workspace.py
+          python -m bandit -r monitor.py sentinelwatch
+          python -m pip_audit --strict
+      - name: Archive synthetic CLI reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: synthetic-security-reports
+          name: synthetic-cli-reports
           path: output/
           if-no-files-found: error
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build, type-check, and audit frontend
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          npm run test
+          npm audit --audit-level=high
+          npx playwright install --with-deps chromium
+      - name: Exercise browser workflows and accessibility
+        env:
+          SENTINELWATCH_PUBLIC_DEMO: "1"
+          PORT: "18731"
+        run: |
+          python -m pip install -r requirements-web.txt
+          python -m sentinelwatch > /tmp/sentinelwatch.log 2>&1 &
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:18731/api/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18731/api/health
+          npm --prefix frontend run test:e2e -- --reporter=line
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks history scan
+        run: |
+          docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0=/repo -v "$GITHUB_WORKSPACE:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact
+      - name: Build and check Compose
+        run: |
+          docker compose up --build --detach --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:8000/api/health
+          curl -fsS http://127.0.0.1:8000/ | grep 'SentinelWatch'
+      - name: Scan fixable high and critical container findings
+        run: |
+          image_id="$(docker compose images -q sentinelwatch)"
+          docker image save "sha256:${image_id#sha256:}" -o /tmp/sentinelwatch-image.tar
+          docker run --rm -v /tmp/sentinelwatch-image.tar:/scan/image.tar:ro \
+            aquasec/trivy:0.77.0 image --input /scan/image.tar --scanners vuln,secret \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+      - if: always()
+        run: docker compose down

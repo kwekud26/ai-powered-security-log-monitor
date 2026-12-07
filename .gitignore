@@ -15,6 +15,12 @@ credentials
 output/
 .vscode/
 .DS_Store
+.agents/skills/
+.ruff_cache/
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
 
 private-career-resources/
 career-preparation/
