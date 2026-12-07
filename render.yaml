@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sentinelwatch-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SENTINELWATCH_PUBLIC_DEMO
+        value: "1"
+      - key: SENTINELWATCH_SECURE_COOKIE
+        value: "1"

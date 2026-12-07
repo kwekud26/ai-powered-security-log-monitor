@@ -1,0 +1,25 @@
+services:
+  sentinelwatch:
+    build: .
+    ports:
+      - "127.0.0.1:${SENTINELWATCH_PORT:-8000}:8000"
+    environment:
+      SENTINELWATCH_PUBLIC_DEMO: "1"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 8s
+      timeout: 4s
+      retries: 8
