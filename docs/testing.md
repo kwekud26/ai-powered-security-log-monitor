@@ -27,10 +27,10 @@ For browser tests, run `python -m sentinelwatch` with `PORT=18731` and `SENTINEL
 | Frontend on Node 24 | Production build and type check passed. All three Vitest tests passed. |
 | Browser workflows | Chrome verified navigation across sixteen destinations, end-to-end guide completion, replay, event search, alert acknowledgement, incident state and notes, rule changes, and independent sessions. |
 | Exports | Chrome downloaded PDF, Word, CSV, and JSON from the report builder and a selected-event JSON from Log Explorer. Python tests parse each report type and format. Microsoft Word opened and exported the sample DOCX, and all five pages in each sample were visually reviewed. |
-| Responsive and accessibility checks | Chrome checked overview layout at 320, 390, 768, 1024, 1280, 1440, and 1920 px. The automated axe sweep covered all sixteen desktop pages and the 320 px overview. Browser capture produced 48 screenshots across desktop, tablet, and mobile. |
+| Responsive and accessibility checks | All ten Playwright checks passed with visual capture enabled. Chrome checked overview layout at 320, 390, 768, 1024, 1280, 1440, and 1920 px. The automated axe sweep covered all sixteen desktop pages and the 320 px overview. Browser capture produced 48 screenshots across desktop, tablet, and mobile. |
 | Static and dependency checks | Ruff, Bandit, pip dependency checks, pip-audit and npm audit passed locally. |
 | Secret checks | Gitleaks scanned existing history and staged feature files. Download samples use fictional records. |
-| Local container | Docker Compose ran the app as UID 10001. The health endpoint returned version 1.0.0 and confirmed the public synthetic mode. |
+| Local container | Docker Compose ran the app as UID 10001. The health endpoint returned version 1.0.0 and confirmed the public synthetic mode. Trivy reported zero fixable high or critical vulnerabilities and zero secret matches after the Debian update and removal of runtime build tooling. |
 
 The automated accessibility checks cover the tested states. A manual screen-reader walkthrough, Safari testing, and concurrency benchmarking remain outside this verification. On small screens, dense event and evidence tables scroll inside their panels. Sample browser screenshots are linked in the [README](../README.md).
 

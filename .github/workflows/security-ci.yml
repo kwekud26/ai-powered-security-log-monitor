@@ -99,7 +99,8 @@ jobs:
           curl -fsS http://127.0.0.1:8000/ | grep 'SentinelWatch'
       - name: Scan fixable high and critical container findings
         run: |
-          docker image save "$(docker compose images -q sentinelwatch)" -o /tmp/sentinelwatch-image.tar
+          image_id="$(docker compose images -q sentinelwatch)"
+          docker image save "sha256:${image_id#sha256:}" -o /tmp/sentinelwatch-image.tar
           docker run --rm -v /tmp/sentinelwatch-image.tar:/scan/image.tar:ro \
             aquasec/trivy:0.77.0 image --input /scan/image.tar --scanners vuln,secret \
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
